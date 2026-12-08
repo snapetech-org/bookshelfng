@@ -34,6 +34,7 @@ concurrency:
 jobs:
   validate:
     name: Validate release tag
+    if: inputs.tag != ''
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -93,7 +94,7 @@ jobs:
 
   build-platform-runtime-packs:
     name: Build Linux x86 and FreeBSD .NET 11 runtime packs
-    if: inputs.reuse_runtime_packs != true
+    if: inputs.tag != '' && inputs.reuse_runtime_packs != true
     needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -131,6 +132,7 @@ jobs:
   build-release-assets:
     name: Build self-contained platform archives
     if: >-
+      inputs.tag != '' &&
       always() &&
       needs.validate.result == 'success' &&
       (needs.build-platform-runtime-packs.result == 'success' || inputs.reuse_runtime_packs == true)
@@ -260,6 +262,7 @@ jobs:
   build-linux-packages:
     name: Build Debian, RPM, AppImage, and Flatpak packages
     if: >-
+      inputs.tag != '' &&
       always() &&
       needs.validate.result == 'success' &&
       needs.build-release-assets.result == 'success'
@@ -428,7 +431,7 @@ jobs:
 
   build-helm:
     name: Package Helm chart
-    if: needs.validate.result == 'success'
+    if: inputs.tag != '' && needs.validate.result == 'success'
     needs: [validate]
     runs-on: ubuntu-24.04
     steps:
