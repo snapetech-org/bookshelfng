@@ -16,6 +16,7 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-headless-shell
 
 RUN apk add -U --upgrade --no-cache \
+    busybox \
     musl \
     musl-utils \
     ffmpeg \
