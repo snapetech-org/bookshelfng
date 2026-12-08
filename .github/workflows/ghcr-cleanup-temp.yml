@@ -1,0 +1,19 @@
+name: Temporary GHCR cleanup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  delete:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Delete orphaned v0.4.21.108 image versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in 1724645837 1724645736 1724645217 1724645159 1724640301 1724640237 1724640167 1724640106 1724640043 1724636148 1724636072 1724635995 1724635948 1724635870; do
+            gh api --method DELETE -H 'Accept: application/vnd.github+json' "orgs/snapetech-org/packages/container/bookshelfng/versions/$id" >/dev/null
+            echo "deleted $id"
+          done
