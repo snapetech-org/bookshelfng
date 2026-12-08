@@ -1,79 +1,12 @@
 # BookshelfNG
 
-> **Status checked: 2026-10-25.** BookshelfNG `0.4.21.71` was the previous public release. The owner authorized one final security-maintenance release, `0.4.21.72`; this does not approve migration or cutover. Issue [#144](https://github.com/snapetech-org/bookshelfng/issues/144) is closed, while the migration and channel-acceptance gates remain open. Keep BookshelfNG in service until those gates close.
+> [!IMPORTANT]
+> **BookshelfNG support has ended.** All BookshelfNG features have been merged into
+> [ChaptarrNG](https://github.com/snapetech-org/chaptarrng). No further BookshelfNG
+> updates are planned. Existing users should [migrate to ChaptarrNG](#migrate-to-chaptarrng);
+> new installations should use ChaptarrNG.
 >
-> The current schema-v4 audit compares BookshelfNG source 7ee2917974cf2d66b3c6daa3cf5827873689ee3b with ChaptarrNG target 0be2fe09fc8301db8a064ded4f36c5b961e06b37: 1,151 paths, 89 reviewed mappings, 753 dispositions (175 retained, 143 equivalent, 259 ported, 176 repository-only retirements), and 398 open paths (265 semantic review, 130 unmapped, two source-deleted, one identical). ChaptarrNG's Build, CodeQL, Semgrep, Trivy, and dependency-submission runs for 0be2fe09 are queued; the security analysis passed. The asset URL guard is mapped and dispositioned. Path decisions remain separate from behavior, migration, and operator acceptance.
->
-> Populated SQLite conversion and database rollback passed on a disposable copy. Representative feature/provider acceptance, installed rollback, production media behavior, and channel handoff remain open. Keep BookshelfNG in service and do not start ChaptarrNG against BookshelfNG appdata. See the [migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md).
->
-> Historical validation notes below retain their original snapshot dates.
-
-> Exact-head artifact repeat (2026-10-19): the Linux artifact from PR #131 Build [39316535744](https://github.com/snapetech-org/chaptarrng/actions/runs/39316535744) passed the checked-in SeerrNG Compose smoke with synthetic migrated audiobook and ebook records. Using SeerrNG rebuilt from `22f3bbc5874752b50a3b1206ca0bd3ebe0309f95`, it verified restricted-key access, administrative/unrelated command denial, and pending import create/poll/cancel. The candidate app artifact ran in a temporary image based on public `.977`; this did not validate candidate image packaging, successful acquisition, operator data, installed rollback, or channel handoff. Full details are in the [migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md#exact-head-artifact-repeat-2026-10-19).
-> **Migration decision: keep BookshelfNG in service.** Do not apply the converter or start ChaptarrNG against BookshelfNG appdata; normal ChaptarrNG startup converts a supported source database automatically. A passing preview is not cutover approval. See the [migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md).
-> BookshelfNG PR #154 improved empty-database selection in source `main`, but the fix is not in the published `.71` helper. The `.71` helper may print a zero-byte `readarr.db` as selected beside a populated `audioarr.db`; ChaptarrNG `.977` independently ignores empty legacy files when choosing its migration source. See the [migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md) for the version-specific behavior.
-> A local AUR candidate passed isolated pacman upgrade/downgrade, package-level preview/conversion/restore, and an active systemd service upgrade and rollback against a synthetic populated migration-158 database. Real operator data and host-specific service settings remain open. The network-online wait was masked only inside the network-isolated test container.
-> A Fedora 44 RPM transaction upgraded the published `.71` package to a local `.977` bridge candidate and downgraded back with config/data canaries. The run used `rpm --nodeps` and a mocked `systemctl`; it did not run a real service or migrate a database. The current `slskdn/bookshelfng` COPR repository has no package entries for Fedora 43, 44, 45, or Rawhide, so live COPR/DNF acceptance remains open.
->
-> Prior ChaptarrNG PR #131 application-code validation: snapshot `0612cb4c90b75818e5349eb868cc0638825de02a` passed exact-head Build [39239940373](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940373): Linux, macOS, and Windows tests, PostgreSQL migration smoke, native-runner receipt reconciliation, and release-note contract passed. CodeQL [39239934583](https://github.com/snapetech-org/chaptarrng/actions/runs/39239934583), security [39239940344](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940344), NuGet submission [39239932165](https://github.com/snapetech-org/chaptarrng/actions/runs/39239932165), and dependency review [39239940313](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940313) passed. Disposable-fork validation [39239940512](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940512) was skipped by its external-fork gate. SeerrNG's adapter and request-route suite at source commit `b810153c` passed 4 files / 283 tests. The Linux artifact also passed the earlier empty-library API and authorization smoke. A populated source-build smoke on later code is recorded in the migration guide.
-> Populated synthetic migration-to-SeerrNG smoke (2026-10-19): ChaptarrNG candidate `12f290bd` built through its checked-in `Dockerfile.build`, converted a disposable migration-158 database during normal startup, retained the source backup, and persisted `HardcoverEnabled=true` for `HARDCOVER=true`. SeerrNG `ReadarrAPI` at commit `fdc439aa9` read both migrated audiobook and ebook records and their Hardcover identities. Capability discovery, restricted-key authorization, and pending add/poll/cancel passed; the ChaptarrNG importer suite passed 43/43. The `.m4b`/`.epub` placeholders do not exercise media processing. A separate real-tool importer check passed all six synthetic multipart M4B cases on candidate `12f290bd`; Linux CI now runs it in a pinned tool image. Synthetic embedded-chapter tests now pass on the later candidate; representative audiobooks and restart/resume remain unverified. This is not operator-data, installed rollback, or channel acceptance. At the time of this smoke PR #131 was draft; it merged on 2026-10-20. Issue #144 and all release gates remain open, and no release or alias bridge was published. See the [migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md#populated-migration-to-seerrng-source-smoke-2026-10-19).
->
-> Historical candidate CI: PR #131 head `38be9422a0390c0b3d4d1c453ec14b25d3aa99a4` added portable BookshelfNG BKSENC01 `.enc` backup import/export, cross-checked against BookshelfNG's source implementation. Its exact-head Build [39267876585](https://github.com/snapetech-org/chaptarrng/actions/runs/39267876585) passed Linux, macOS, Windows, PostgreSQL migration, release-note, and native-runner receipt checks. CodeQL [118112421054](https://github.com/snapetech-org/chaptarrng/runs/118112421054), security analysis [39267876503](https://github.com/snapetech-org/chaptarrng/actions/runs/39267876503), and dependency review [39267876754](https://github.com/snapetech-org/chaptarrng/actions/runs/39267876754) passed; disposable-fork validation was skipped by its external-fork gate. The merged source and latest exact-head validation are recorded above. The release freeze and retirement gates remain in force.
->
-
->
-> M4B validation update (2026-10-19): ChaptarrNG PR #131 commit
-> `c4fa8125095f583ad9eee534f70328e8eef1b44c` fixes Move-mode cleanup after a
-> successful profile-based multipart merge. Embedded-chapter tests first exposed
-> that source tracks remained; fixture isolation alone did not resolve it.
-> Exact-head Build
-> [39288736177](https://github.com/snapetech-org/chaptarrng/actions/runs/39288736177)
-> passed Linux's full suite and pinned-tool M4B checks, PostgreSQL migration
-> smoke, and release-note contract. Windows build and full test steps passed. The macOS job was cancelled before a runner started, so the cross-platform matrix is incomplete. CodeQL, security, dependency-review, and NuGet checks passed.
-> Representative media, restart/resume, and operator acceptance remain open.
-> No release or bridge was published.
->
-> Prior exact-head ChaptarrNG PR #131 validation (2026-10-19): candidate
-> `b7e900d49648269d5118bbfba44289c0200b095b` passed Build
-> [39292223717](https://github.com/snapetech-org/chaptarrng/actions/runs/39292223717)
-> on Linux, macOS, and Windows. PostgreSQL migration smoke, release-note
-> contract, native-runner receipt reconciliation, and the Linux pinned-tool
-> M4B smoke passed. CodeQL, security/secret scan, dependency review, and NuGet
-> submission passed; disposable-fork validation was skipped by its gate. This
-> is code validation only; representative data, parity, installed rollback,
-> and channel acceptance remain open. No release or bridge was published.
-> The prior docs-only PR #131 head was commit
-> `93213b677a0bbb256aaf782c389a4f1a3d9c2ee7` on top of application-code commit
-> `0e881d921dd55aa89e12747557ccaadbb2352a21`. Exact-head Build
-> [39316535744](https://github.com/snapetech-org/chaptarrng/actions/runs/39316535744)
-> passed Linux, macOS, Windows, PostgreSQL migration, release-note contract,
-> and native-runner receipt reconciliation in full attempt 3. The
-> application-code Build
-> [39313568727](https://github.com/snapetech-org/chaptarrng/actions/runs/39313568727)
-> passed on Linux, Windows, and macOS, including PostgreSQL migration,
-> release-note validation, native-runner receipt reconciliation, and Linux
-> pinned-tool M4B checks; CodeQL, security/dependency, dependency-review,
-> NuGet, analysis, and Helm identity checks passed too. Disposable-fork
-> validation was skipped by its external-fork gate. This is code validation
-> only. At that checkpoint PR #131 remained draft; representative-data acceptance, semantic
-> parity, installed rollback, and channel handoff remain open. No release or
-> bridge was published.
->
-> Follow-up request lifecycle probe (2026-10-19): then-draft ChaptarrNG PR #131 commit `d97136040e5f76f6aa0b140d5c0ed74f8de7501e` added [`integration/seerrng-request-lifecycle.mjs`](https://github.com/snapetech-org/chaptarrng/blob/d97136040e5f76f6aa0b140d5c0ed74f8de7501e/integration/seerrng-request-lifecycle.mjs), wired into `integration/seerrng-smoke.compose.yml`. It passed against the prebuilt Linux candidate `0.9.978.0` from Build [39239940373](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940373) (application snapshot `0612cb4c90b75818e5349eb868cc0638825de02a`) and SeerrNG source `b810153c`: the real `ReadarrAPI` adapter created, polled, and cancelled a synthetic unavailable-author import, and ChaptarrNG returned terminal `Failed` / `Cancelled by user`. `node --check`, Prettier, and Compose configuration validation passed. The earlier Compose run used a temporary runtime image. A follow-up source-build run on 2026-10-19 built through the checked-in `Dockerfile.build` from ChaptarrNG PR #131 head `7cfb5d87` and passed both scripts after the harness prepared its disposable `/books` volume as UID/GID `99:100`. Successful fulfillment, retries, availability/history, converted records, saved operator settings, and operator acceptance remain open. This proves the synthetic cancellation path only; successful fulfillment, retries, availability/history, converted-record behavior, unchanged production settings, and operator acceptance remain open.
-> On 2026-10-19, unpublished candidate build `0.9.978.0` passed migration preview, explicit apply, rollback preview, and explicit rollback against a task-scoped copy of populated migration-158 SQLite data with `HARDCOVER=true`. The live BookshelfNG service remained running; candidate commands targeted only the separate copy, and network access was not blocked for those commands. The restored source matched its retained backup byte-for-byte, the converted database was retained separately, and integrity/foreign-key checks passed. Unresolved books were preserved in both catalogs as unmonitored with a private review sidecar; their media types still need review. Every migrated author, book, and edition retained its native Hardcover identity. This is one populated SQLite rehearsal, not approval to migrate installations; older schemas, PostgreSQL operator data, parity, and installation-channel acceptance remain open. No private library counts or identifiers are published. See the [fixture evidence](https://github.com/snapetech-org/chaptarrng/blob/8b4c6e23/docs/maintainers/BOOKSHELFNG_MIGRATION_FIXTURE_EVIDENCE.md) and [ChaptarrNG PR #131](https://github.com/snapetech-org/chaptarrng/pull/131).
-> A separate copy-only rehearsal against populated operator SQLite data with native Hardcover mode passed preview, apply, restore preview, and rollback. Preview left the source copy unchanged; restore preview left the converted database and retained source backup unchanged; rollback restored the retained backup byte-for-byte and preserved the converted database separately. Integrity and foreign-key checks passed. This does not close ambiguous-media review, older-schema or PostgreSQL operator-data validation, feature parity, or installation-channel acceptance.
-> The `.978` Linux app artifact from Build [39267876585](https://github.com/snapetech-org/chaptarrng/actions/runs/39267876585) also started against a fresh converted schema-121 copy using the published `.977` runtime image, empty scratch mounts for configured media roots, and an internal-only network. `/ping` returned HTTP 200. This verifies app startup with converted data, not candidate image packaging or a live installation switch.
-> The published ChaptarrNG `.977` importer maps bare numeric IDs to Goodreads even if BookshelfNG used native Hardcover mode. Do not apply `.977` to a native Hardcover database; its preview cannot detect this identity mismatch. The merged, unreleased source implementation uses explicit provider mode.
-> At an earlier candidate checkpoint, BookshelfNG source snapshot 6e1a62e12 and ChaptarrNG code snapshot 8b4c6e23 included the Editions and Narrations tab and series narrator comparison. That checkpoint passed Build 39205452341, CodeQL 39205449712, dependency review, security, NuGet, and release-note checks. These are prior-head results; merged source status and latest exact-head validation are summarized above. Public ChaptarrNG .977 predates the catalog UI and the explicit issue #114 setting. ChaptarrNG v0.9.974+ previously initialized new-author format paths from configured defaults; current `main` adds the requested disabled-by-default switch.
-> A local SeerrNG Compose smoke passed against ChaptarrNG PR #131 source head `ddec3e81` (application-code snapshot `2c0401fc`) and SeerrNG `10f06eab9`. It verified capability discovery, empty paged-library access, and restricted-key denials for administrative and unrelated commands. This is API/key evidence only; populated migrated data and end-to-end SeerrNG workflows remain open.
-> Merged ChaptarrNG source includes format-aware, previewable single and bulk moves of registered media and linked book sidecars. It resolves sidecars from the linked book format root, rejects relative paths outside the author folders, stores moved paths relative to the destination format root, and leaves untracked files and author-wide extras in place. The media-move implementation passed Windows testing after commit 2c0401fc replaced POSIX-only fixture paths; application-code snapshot `0612cb4c` passed all platform suites on Build [39239940373](https://github.com/snapetech-org/chaptarrng/actions/runs/39239940373). Representative-library, cross-device, and partial-failure acceptance remain open; the change is in merged source but not released.
-> Provider settings are copied only when ChaptarrNG has a matching implementation, contract, and saved settings fields. Merged, unreleased ChaptarrNG source includes BookshelfNG's Hardcover public-list/reading-status provider and compatibility ports for Goodreads OAuth bookshelf and owned-book lists and write notifications. Complete existing OAuth settings are retained; preview blocks missing or partial credentials and does not print their values. Public shelves can remain unauthenticated when a valid numeric user ID is saved. Goodreads API acceptance with existing credentials is still unverified, and Goodreads no longer issues new developer keys. These changes are not in published ChaptarrNG `v0.9.977`; keep the release freeze and BookshelfNG service in place. See the [Goodreads API deprecation notice](https://www.goodreads.com/topic/show/21788520-api-deprecation) and the [operator migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md#provider-configuration-before-migration).
-
-The ChaptarrNG PR #131 application-code snapshot `0612cb4c` also ports the native Hardcover provider, maps saved HardcoverAuth to HardcoverApiToken, preserves bare numeric IDs according to source HARDCOVER mode, and fails closed when mode is unset or invalid. The candidate includes provider-mode image targets for Bookshelf aliases, but no legacy alias bridge has been published or enabled. These changes are not in the published .71 helper or ChaptarrNG .977 image. Earlier exact-head run 39175250100 passed platform, PostgreSQL, security, and release-contract checks; its final Linux artifact passed synthetic provider-mode and rollback checks. Current-head results are listed above. Converted-data and installed rollback acceptance remain open. Keep the release freeze in place.
-
-BookshelfNG's tagged image/release jobs, manual distribution retries, and the
-ChaptarrNG legacy bridge are also fail-closed. They require the
-`BOOKSHELFNG_RELEASE_READY=true` repository variable, which is unset. Keep it
-unset until migration, parity, rollback, and channel acceptance are complete.
+> See the [pinned end-of-support announcement](https://github.com/snapetech-org/bookshelfng/issues/247).
 
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/platform/support/policy)
 
@@ -85,19 +18,14 @@ or a metadata proxy.
 
 BookshelfNG is built on .NET 11.
 
-Support BookshelfNG on [Ko-fi](https://ko-fi.com/snapetech).
+Support SnapeTech projects on [Ko-fi](https://ko-fi.com/snapetech).
 
 Published containers and native release
 archives include the required runtime; source builds require the .NET 11 SDK.
 
-BookshelfNG `0.4.21.71` was the previous source release; `0.4.21.72` is the
-one-time final security-maintenance release. Existing Unraid
-installations should follow the
-[BookshelfNG-to-ChaptarrNG migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md)
-and keep an independent appdata backup. The BookshelfNG Community Apps template
-has not yet switched images. New Unraid installations should use the
-[ChaptarrNG Unraid template](https://github.com/snapetech-org/chaptarrng-unraid),
-which installs the standard maintained application.
+The reference sections below describe BookshelfNG for existing installations.
+For current development, downloads, and support, visit
+[ChaptarrNG](https://github.com/snapetech-org/chaptarrng).
 
 BookshelfNG is for people who want Readarr-style book automation with a choice
 of metadata providers. Goodreads-compatible metadata services and native
@@ -107,6 +35,32 @@ the other public catalogs. See [Metadata sources](#metadata-sources) for
 provider behavior and settings.
 
 For local MCP access, see the [SnapeTech MCP integration guide](docs/integrations/snapetech-mcp.md).
+
+## Migrate to ChaptarrNG
+
+ChaptarrNG provides migration and rollback tools for existing BookshelfNG
+libraries. Start with the [migration instructions](docs/migrate-from-bookshelfng-to-chaptarrng.md),
+then choose the tool for your installation:
+
+| Installation or task | Instructions |
+| --- | --- |
+| Docker or a Docker-based host | [Docker migration instructions](docs/migrate-from-bookshelfng-to-chaptarrng.md#docker-migration-helper) · [snapshot helper](https://github.com/snapetech-org/chaptarrng/blob/main/scripts/bookshelfng-to-chaptarrng.sh) |
+| Native Windows, Linux, macOS, or FreeBSD installation | [Standalone ChaptarrNG Console](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#migrate-with-the-standalone-chaptarrng-console) |
+| Manually installed Linux systemd service | [Service migration instructions](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#one-time-bootstrap-for-a-manually-installed-linux-systemd-service) |
+| Restore a portable BookshelfNG backup | [Backup import instructions](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#restore-a-bookshelfng-backup-archive) |
+
+Stop BookshelfNG before taking the migration snapshot. Back up the complete
+appdata directory and deployment settings, run a migration preview with the
+correct metadata-provider mode, and review the results before applying the
+conversion. Keep the source backup until the migrated library, file paths,
+download clients, and integrations have been checked. The appdata snapshot
+does not include media or downloads stored outside that directory.
+
+Use a [current ChaptarrNG release](https://github.com/snapetech-org/chaptarrng/releases/latest)
+for both preview and migration. Existing BookshelfNG tags and packages should
+not be assumed to switch to ChaptarrNG automatically. The
+[full migration reference](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md)
+covers provider settings, multiple databases, platform-specific setup, and rollback.
 
 ## One instance for ebooks and audiobooks
 
@@ -144,96 +98,6 @@ covers destination mounts, backups, the UI/API/CLI steps, and follow-up import.
 Quality and metadata profiles have optional ebook and audiobook overrides;
 each format falls back to the author's shared profile when its override is
 unset. Separate instances remain an option for isolated databases or settings.
-See the [feature inventory and ChaptarrNG retirement
-matrix](docs/maintainers/bookshelfng-parity-roadmap.md) for current parity and
-migration status.
-
-### ChaptarrNG consolidation status
-
-The final BookshelfNG release includes a source-side helper that archives the
-entire appdata directory before it calls the standard ChaptarrNG preview,
-apply, or rollback command. ChaptarrNG `v0.9.977` remains the latest public
-release. Its converter supports the final migration-158 SQLite schema and
-bundles the BookshelfNG source migration chain, but rejects versions before
-migration 14 because their table is still named `Blacklist`. PR #126 merged a
-version-aware guard and migration-1 rollback fixture into ChaptarrNG `main`;
-hosted Linux, macOS, Windows, and PostgreSQL migration checks passed. This
-source fix is not available in `.977`. ChaptarrNG releases are frozen until
-feature parity, representative data migration and rollback, and channel
-acceptance are complete. Populated synthetic migration-22 tests cover
-conversion and rollback, but older-schema behavior on real data is not
-established. A separate private populated migration-158 SQLite snapshot also
-passed preview, apply, and rollback with the public .977 Linux image. Preview
-left the source unchanged, and both backups passed integrity and foreign-key
-checks. Ambiguous media choices remain for human review, and this does not
-establish older-schema, PostgreSQL, feature-parity, or channel acceptance.
-PostgreSQL source conversion remains unsupported. If the source
-does not identify a format, ChaptarrNG preserves the work in both catalogs
-without monitoring and writes a private review file. This keeps conversion
-moving without guessing which format to search.
-
-ChaptarrNG PR #128 merged release and distribution workflows that fail closed
-unless `CHAPTARRNG_RELEASE_READY=true`; the repository variable remains unset.
-The current `.978` source version bump is not a published release. ChaptarrNG
-PR #127 merged as `b3089a39` and adds selectable supplemental catalogs,
-per-field metadata preferences, and exact-identity recovery for unmapped files.
-Its cross-catalog fallback queues a reviewable pending-author import and never
-attaches a file directly. Exact-head hosted validation passed; provider/settings
-migration and behavior on converted operator data remain open.
-
-ChaptarrNG PR #129 merged to `main` as `949ae3dd`. The source now includes the
-opt-in BookshelfNG M4B merge settings, tagged track ordering and chapter
-titles, original-track fallback, and source cleanup only after a successful
-move-mode import; copy mode retains the originals. The clean head passed the
-full hosted Linux, macOS, and Windows suites, PostgreSQL migration validation,
-CodeQL, dependency/security, and release-note checks. A synthetic two-track
-smoke using the `.977` image's m4b-tool preserved the supplied chapter titles
-and offsets and produced AAC at 44.1 kHz stereo, about 128 kbps. It validates
-the external tool and sidecar format. The then-draft ChaptarrNG PR #131 candidate at commit
-`bdd7518f` added a six-case tool-enabled synthetic importer smoke that passed
-locally in an isolated Linux container with `m4b-tool` 0.5.2, `mp4v2` 2.1.1,
-and FFmpeg/FFprobe 6.1.1. Successful cases check tagged order, chapter titles
-and offsets, metadata, registration, and Move/Copy source handling. Failure
-cases check fallback to separate original-track imports in both modes when
-FFprobe cannot read a source and when `m4b-tool` fails after a controlled
-FFmpeg conversion error. Synthetic embedded-chapter tests pass on c4fa; representative M4B media and restart/resume remain open. The feature is not in public
-`.977`; keep `BOOKSHELF_M4B_MERGE` unset after migration until the remaining
-acceptance gates close and a release containing it is available.
-
-ChaptarrNG PR #130 merged to `main` as `9f1ae60b`. When no explicit
-`BookMatchingStrictness` exists, it maps BookshelfNG's numeric
-`BookImportMinimumMatchPercent` to the closest mode: 50–66 to Aggressive,
-67–82 to Balanced, and 83–99 to Strict. Explicit Chaptarr settings take
-precedence; invalid legacy values fail closed; and the raw BookshelfNG row is
-retained while the report calls out the lossy approximation. The matching
-algorithms differ, so converted-library behavior still needs acceptance. This
-source change is not in public `.977`.
-
-The helper does not copy media or download folders mounted outside appdata,
-translate every environment setting or external service, or update a pinned
-image or package on its own. Keep the same media/download mounts where possible,
-back up external settings separately, and follow the
-[migration guide](docs/migrate-from-bookshelfng-to-chaptarrng.md). PostgreSQL,
-full feature parity, and several package-channel upgrade and rollback paths
-remain unverified. The disabled-by-default release bridge
-does not change live tags or packages until its independent acceptance gates
-pass. The [consolidation report](docs/maintainers/chaptarr-consolidation.md)
-records current evidence and open gates. The
-[ChaptarrNG retirement status](https://github.com/snapetech-org/chaptarrng/blob/main/docs/BOOKSHELFNG_RETIREMENT.md)
-lists the current channel state and acceptance items.
-
-The final source release also clears its frontend dependency audit. The local
-`braces` toolchain patch and the full Yarn and .NET audit commands are
-documented in [Dependency security](docs/maintainers/dependency-security.md).
-
-Retiring BookshelfNG into ChaptarrNG is a separate gate from any later
-ChaptarrNG retirement. Every BookshelfNG capability carried into ChaptarrNG
-then joins the upstream blocker set alongside all features ChaptarrNG maintains
-or is actively adding, including unpublished work in progress. That complete
-union blocks ChaptarrNG retirement as a whole. Active ChaptarrNG branch and
-pull-request features count before release; the matrix records the current
-snapshot and individual gates. See the
-[combined ChaptarrNG retirement matrix](https://github.com/snapetech-org/chaptarrng/blob/main/docs/FORK_FEATURES.md#chaptarrng-retirement-blockers).
 
 ## Capabilities
 
@@ -310,7 +174,7 @@ snapshot and individual gates. See the
   [BookLore integration guide](docs/booklore-integration.md). During a
   ChaptarrNG migration, this saved connection remains configured for BookLore;
   it is not automatically rewritten to BookOrbit. See the
-  [migration handoff](docs/migrate-from-bookshelfng-to-chaptarrng.md#booklore-and-bookorbit-handoff).
+  [migration overview](docs/migrate-from-bookshelfng-to-chaptarrng.md).
 - **Connect a Calibre Content Server.** Configure a Calibre library as a root
   folder to add imported books to the library, sync metadata, and convert into
   configured output formats.
@@ -326,7 +190,7 @@ separate. See [import matching and format support](docs/import-matching-and-form
 
 Some capabilities are part of the Bookshelf and Readarr lineage rather than
 unique BookshelfNG additions. The [capabilities and compatibility guide](docs/capabilities-and-compatibility.md)
-compares those upstream features with BookshelfNG's maintained changes and
+compares those upstream features with BookshelfNG's additions and
 documents provider boundaries, migration limits, and implementation links.
 
 Author and book metadata are persisted in BookshelfNG's application database.
@@ -340,9 +204,10 @@ handling, troubleshooting logs, and source-code references.
 
 ## Quick start
 
-For a normal Docker install, use the published image below. You do not need to
-clone the source repository or run `build.sh`; the image already contains the
-backend and web UI. Save the example as `compose.yaml` in an empty directory.
+**New installations should use [ChaptarrNG](https://github.com/snapetech-org/chaptarrng).**
+The example below is retained as a reference for existing BookshelfNG
+installations. The image contains the backend and web UI; a source build is
+not required. Save the example as `compose.yaml`.
 
 The web interface listens on port `8787`. Persist `/config`, and mount your
 downloads and library paths so BookshelfNG and your download clients can
@@ -386,11 +251,10 @@ existing Readarr-compatible data before upgrades. Then open
 [standalone installation guide](docs/standalone-install.md) covers platform
 archives, data migration, system services, and package-specific setup.
 
-The release pipeline builds `.deb`, RPM, Flatpak bundle, AppImage, and Helm
-artifacts, and supports AUR, COPR, Ubuntu PPA, and Chocolatey publishing when
-those publisher accounts are connected. See the
-[distribution channels guide](docs/distribution.md) for package links,
-repository setup, and release details.
+The [distribution channels guide](docs/distribution.md) records BookshelfNG's
+package formats and installation channels. Use the
+[migration instructions](docs/migrate-from-bookshelfng-to-chaptarrng.md) when
+moving an existing service to ChaptarrNG.
 
 ## Optional audiobook M4B merging
 
@@ -411,11 +275,6 @@ different bitrate. When the merged file imports successfully in move mode,
 the original tracks are removed; copy mode and downloads that cannot be moved
 retain their source tracks. See the [capabilities and compatibility guide](docs/capabilities-and-compatibility.md#audiobook-m4b-merging)
 for the exact behavior and implementation references.
-
-ChaptarrNG's published `v0.9.977` does not honor these three BookshelfNG
-variables. A source-only compatibility candidate is being validated; this
-does not change the final BookshelfNG build or release. Keep the merge opt-in
-disabled after migration until a tested ChaptarrNG build documents support.
 
 ## Metadata sources
 
@@ -515,7 +374,7 @@ With these keys, Google Books and Europeana results are also queried alongside
 the other selected sources. Library of Congress and Gutendex run without keys. Gutendex covers
 Project Gutenberg's literature catalog, including multiple languages, and is
 not a current commercial-book catalog. Google Books and Europeana are skipped
-when their keys are absent. To keep only the default public catalogs, set
+when their keys are absent. To search only these public catalogs, set
 `BOOKSHELF_METADATA_SOURCES=loc,gutendex,openlibrary`; to disable all catalog
 searches, set
 `BOOKSHELF_METADATA_SOURCES=`.
@@ -624,6 +483,10 @@ provider.
 
 ## Moving an existing library to Hardcover
 
+This section covers changing metadata providers. To move from BookshelfNG to
+ChaptarrNG while retaining the current provider, use the
+[ChaptarrNG migration instructions](docs/migrate-from-bookshelfng-to-chaptarrng.md).
+
 Do not switch an existing Goodreads/softcover database to Hardcover by changing
 only the image tag or `METADATA_URL`. The two providers' foreign IDs are not
 portable, and a direct switch can leave existing authors, books, and editions
@@ -679,30 +542,23 @@ above when moving to Hardcover metadata.
 
 ## Releases
 
-GitHub Actions publishes these rolling and versioned container tags:
+[Existing BookshelfNG releases](https://github.com/snapetech-org/bookshelfng/releases)
+remain available for reference and recovery. No further BookshelfNG updates
+are planned. For maintained downloads, use
+[ChaptarrNG releases](https://github.com/snapetech-org/chaptarrng/releases/latest).
 
-- `softcover` and `softcover-v<release-version>` for the Readarr-compatible
-  metadata mode
-- `hardcover`, `latest`, and `hardcover-v<release-version>` for native
-  Hardcover mode
+BookshelfNG's container naming distinguishes the metadata provider:
 
-Tagged `v*` builds also publish a GitHub Release with curated release
-notes, platform archives, the Windows x64 setup installer, checksums, and native
-Linux packages, then announce the release to Discord. The AUR, COPR, PPA,
-Chocolatey, and Helm channels use the same verified tag flow. External
-stores require publisher credentials and repository registration. The Flatpak is
-attached as a GitHub Release bundle and is not published to Flathub. See the
-[distribution setup and publisher requirements](docs/distribution.md) for
-channel details. Pull requests require a release-note fragment for user-facing
-changes; internal-only work must be marked `release-note: none`. See
-[`release-notes/README.md`](./release-notes/README.md) for the format and
-preview command.
+- `softcover` and `softcover-v<release-version>` use Readarr-compatible metadata.
+- `hardcover`, `latest`, and `hardcover-v<release-version>` use native Hardcover metadata.
 
-If an anonymous pull returns `denied`, the GHCR package may not be public yet;
-you can also authenticate with package read access.
+Preserve the source provider choice when migrating. Changing an image tag
+alone does not convert Goodreads and Hardcover identifiers. See the
+[migration instructions](docs/migrate-from-bookshelfng-to-chaptarrng.md).
 
 ## Documentation
 
+- [Migrate to ChaptarrNG: tools, preparation, and rollback](docs/migrate-from-bookshelfng-to-chaptarrng.md)
 - [Documentation index](docs/README.md)
 - [OpenID Connect sign-in: provider setup, callbacks, allow-lists, and recovery](docs/oidc-authentication.md) · [shared provider catalog](https://github.com/snapetech-org/seerrng/blob/main/docs/maintainers/oidc-provider-catalog.md)
 - [Fork feature inventory, upstream comparison, and compatibility boundaries](docs/capabilities-and-compatibility.md)
@@ -725,21 +581,16 @@ you can also authenticate with package read access.
 
 ## Support and contributing
 
-Please file a GitHub issue or start a discussion for help. Contributions are
-welcome, especially fixes and quality-of-life improvements.
+BookshelfNG support has ended. Please direct migration questions, bug reports,
+and contributions to [ChaptarrNG](https://github.com/snapetech-org/chaptarrng).
+Include the source BookshelfNG version, destination ChaptarrNG version,
+installation method, and relevant logs when
+[reporting a migration problem](https://github.com/snapetech-org/chaptarrng/issues).
+Remove API keys, tokens, and other credentials from logs before posting.
 
-After cloning, maintainers can run `scripts/install-package-sync-hook.sh` to
-install the post-commit and pre-push Unraid sync hooks. Commits on `main`, and
-pushes targeting `main`, sync the full application source and Unraid package to
-the companion repository; a failed sync blocks the push. Syncs use a clean
-temporary worktree and leave other companion checkouts untouched. GitHub
-workflows verify the Unraid package before release. Missing package sources or
-the companion checkout are errors. Set `BOOKSHELFNG_UNRAID_REPO` if that
-checkout is outside the sibling-repository layout.
-
-BookshelfNG no longer maintains, publishes, or updates a YunoHost package.
-Existing installations remain on their last published version; operators
-should move to a supported deployment or maintain their own package updates.
+The [pinned announcement](https://github.com/snapetech-org/bookshelfng/issues/247)
+explains the transition. BookshelfNG documentation remains available for
+existing installations and historical reference.
 
 ## Optional diagnostics
 
@@ -761,17 +612,10 @@ a revival of [Readarr](https://github.com/Readarr/Readarr), and
 under GPLv3, and BookshelfNG is distributed under the terms of GPLv3. See
 [LICENSE](LICENSE.md).
 
-BookshelfNG is maintained as a fork because its standalone library model and
-SeerrNG integration go beyond the current Bookshelf parent API. The upstream
-Bookshelf README describes one type of a book per instance; BookshelfNG can
-keep ebooks and audiobooks on the same book in one database, and exposes
-format-specific availability and restricted SeerrNG access. Its parent is
-reviewed in the [capability and compatibility guide](docs/capabilities-and-compatibility.md),
-which records what is shared, what this fork maintains, and what would need to
-be available before SeerrNG could replace it.
+The [capability and compatibility guide](docs/capabilities-and-compatibility.md)
+records the features inherited from upstream and the additions developed in
+BookshelfNG. [Upstream attribution](UPSTREAM_ATTRIBUTION.md) credits the source
+projects and contributions that informed the fork.
 
 Copyright 2025–2026.
 
-## Security scanning
-
-Run scripts/security-scan-local.sh for local Semgrep Community Edition and applicable Trivy scans. Public GitHub Actions workflows run these scans on changes and weekly, alongside any existing CodeQL workflow. See docs/security-scanning.md for offline setup and updates. Run scripts/install-security-hooks.sh once to enable the staged Semgrep pre-commit hook.

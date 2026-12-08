@@ -1,5 +1,218 @@
 # Move a BookshelfNG installation to ChaptarrNG
 
+> [!IMPORTANT]
+> BookshelfNG support has ended, and its features have been merged into
+> [ChaptarrNG](https://github.com/snapetech-org/chaptarrng). No further BookshelfNG
+> updates are planned. See the [pinned announcement](https://github.com/snapetech-org/bookshelfng/issues/247).
+
+## Choose a migration tool
+
+| Installation or task | Instructions |
+| --- | --- |
+| Docker or a Docker-based host | [Docker migration helper](#docker-migration-helper) |
+| Native Windows or Unix installation | [Standalone ChaptarrNG Console](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#migrate-with-the-standalone-chaptarrng-console) |
+| Manually installed Linux systemd service | [Service migration](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#one-time-bootstrap-for-a-manually-installed-linux-systemd-service) |
+| Standalone macOS or FreeBSD service | [Archive installation handoff](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#one-time-handoff-for-standalone-macos-and-freebsd-archives) |
+| Portable backup archive | [Backup import](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md#restore-a-bookshelfng-backup-archive) |
+
+Use the [ChaptarrNG migration reference](https://github.com/snapetech-org/chaptarrng/blob/main/docs/MIGRATE_FROM_BOOKSHELFNG.md)
+for platform-specific installation steps, provider configuration, and backup
+formats. Its dated qualification reports describe earlier builds; current
+released migration tools are available from
+[ChaptarrNG releases](https://github.com/snapetech-org/chaptarrng/releases/latest).
+
+## Before migrating
+
+1. Identify the BookshelfNG appdata directory and the service or container that
+   uses it. Stop BookshelfNG and every other process using that directory before
+   taking a snapshot or running the migration.
+2. Back up the complete appdata directory to a separate location. Also preserve
+   deployment settings, environment variables, credentials, volume mappings,
+   and any media or downloads stored outside appdata.
+3. Keep the existing metadata-provider identity. Use `native-hardcover` for a
+   native Hardcover source and `goodreads` for a Goodreads/softcover source.
+   Migration to ChaptarrNG does not require switching metadata providers.
+4. Use the same versioned ChaptarrNG release for preview, apply, and the
+   replacement service. Review a successful preview before applying conversion.
+5. Keep the source databases and backups until library records, media paths,
+   authentication, download clients, and integrations work in ChaptarrNG.
+
+The Docker helper below converts SQLite appdata containing `readarr.db` or
+`audioarr.db`. It does not copy separate media/download volumes or automatically
+replace installed packages and container definitions.
+
+## Docker migration helper
+
+These steps use ChaptarrNG's host helper to back up appdata, then run the
+migration tool included in the published Docker image. The examples use
+[v0.9.1032](https://github.com/snapetech-org/chaptarrng/releases/tag/v0.9.1032).
+Use the same release for preview, apply, and the replacement service.
+
+The release's image tag is `0.9.1032`, without a leading `v`. Its host helper
+expects a different tag format for preview/apply, so the commands below call
+the application's migration tool directly. The helper's `snapshot` action
+works independently of the image tag.
+
+### Prepare the tools and source settings
+
+Use a complete source checkout so the
+[snapshot helper](https://github.com/snapetech-org/chaptarrng/blob/main/scripts/bookshelfng-to-chaptarrng.sh)
+has its adjacent metadata-capture script. These commands require Git, Bash,
+Docker, tar, and Python 3.9 or later.
+
+```sh
+CHAPTARRNG_VERSION=v0.9.1032
+git clone --depth 1 --branch "$CHAPTARRNG_VERSION" \
+  https://github.com/snapetech-org/chaptarrng.git chaptarrng-migration
+cd chaptarrng-migration
+
+CHAPTARRNG_IMAGE="ghcr.io/snapetech-org/chaptarrng:${CHAPTARRNG_VERSION#v}"
+BOOKSHELF_DATA="/absolute/path/to/bookshelfng-config"
+BOOKSHELF_BACKUPS="/absolute/path/to/external-backups"
+BOOKSHELF_CONTAINER="bookshelfng"
+BOOKSHELF_PUID="REPLACE_WITH_EXISTING_UID"
+BOOKSHELF_PGID="REPLACE_WITH_EXISTING_GID"
+BOOKSHELF_HARDCOVER=true
+BOOKSHELF_HARDCOVER_NATIVE=true
+```
+
+Replace every path, container name, and UID/GID placeholder with the existing
+installation's values. Use a backup directory outside appdata. Preserve the
+source container's user identity for temporary migration containers and the
+permanent replacement; otherwise startup can change file ownership. If the
+source uses Docker's explicit `--user` setting, carry that setting into the
+commands below and the replacement service.
+
+Set the provider values to match the source:
+
+| Source | `BOOKSHELF_HARDCOVER` | `BOOKSHELF_HARDCOVER_NATIVE` |
+| --- | --- | --- |
+| Native Hardcover | `true` | `true` |
+| Goodreads / softcover | `false` | `false` |
+
+### Snapshot
+
+Stop BookshelfNG and every other process using its appdata, then create a
+complete snapshot. Keep the stopped source container available for settings
+capture.
+
+```sh
+docker stop "$BOOKSHELF_CONTAINER" || exit 1
+
+bash scripts/bookshelfng-to-chaptarrng.sh snapshot \
+  --data-dir "$BOOKSHELF_DATA" \
+  --backup-dir "$BOOKSHELF_BACKUPS" \
+  --source-container "$BOOKSHELF_CONTAINER"
+```
+
+The helper archives appdata outside the source directory, verifies the
+container's `/config` mount, and writes a private `.metadata.env` file beside
+the archive. That file captures the inherited `METADATA_URL`; preserve other
+runtime settings and credentials separately. Use the exact environment-file
+path printed by the helper:
+
+```sh
+BOOKSHELF_METADATA_ENV="/absolute/path/to/the/printed.metadata.env"
+
+BOOKSHELF_DOCKER_ARGS=(
+  --rm --pull=always
+  --env-file "$BOOKSHELF_METADATA_ENV"
+  -e PUID="$BOOKSHELF_PUID"
+  -e PGID="$BOOKSHELF_PGID"
+  -e HARDCOVER="$BOOKSHELF_HARDCOVER"
+  -e HARDCOVER_NATIVE="$BOOKSHELF_HARDCOVER_NATIVE"
+  -v "$BOOKSHELF_DATA:/config"
+)
+
+bookshelf_migration() {
+  docker run "${BOOKSHELF_DOCKER_ARGS[@]}" "$CHAPTARRNG_IMAGE" \
+    dotnet /app/Chaptarr.dll "$@" -data=/config
+}
+
+BOOKSHELF_MERGE_ARGS=()
+```
+
+Keep these variables and the function in the same Bash session for the
+remaining steps. Add any required source environment settings to the temporary
+container arguments as well as to the replacement service.
+
+If both `readarr.db` and `audioarr.db` contain data, set
+`BOOKSHELF_MERGE_ARGS=(-merge-bookshelf-databases)` before preview and apply.
+The merge stops if identities or settings conflict. It operates on the two
+databases in one appdata directory, not on arbitrary running instances.
+
+### Preview
+
+```sh
+bookshelf_migration -preview-bookshelf-migration "${BOOKSHELF_MERGE_ARGS[@]}"
+```
+
+Preview stages a conversion without replacing the source database. Review its
+report and resolve errors before applying. The source must remain stopped.
+
+### Apply
+
+After a successful preview, use the same release, paths, environment, and
+merge selection:
+
+```sh
+bookshelf_migration -migrate-bookshelf \
+  -confirm-bookshelf-service-stopped \
+  "${BOOKSHELF_MERGE_ARGS[@]}"
+```
+
+Configure the replacement ChaptarrNG service with the migrated appdata,
+source UID/GID, media/download mounts, and environment settings. Set its
+`HARDCOVER` and `HARDCOVER_NATIVE` values to the provider choices above.
+Preserve the existing application port, host port mapping, and URL base. A
+migrated configuration can keep BookshelfNG's port `8787`; a fresh ChaptarrNG
+configuration uses `8789`.
+
+Start only ChaptarrNG against the migrated directory. Check the library, paths,
+profiles, authentication, download clients, and integrations before removing
+the old installation or backups.
+
+### Rollback
+
+Stop ChaptarrNG and every other process using appdata. Take another complete
+appdata snapshot before restoring. Set `BOOKSHELF_BACKUP_FILE` to the exact
+retained database backup filename printed by migration. It must be a file
+directly inside `BOOKSHELF_DATA`, not the full-directory tar archive.
+
+```sh
+bash scripts/bookshelfng-to-chaptarrng.sh snapshot \
+  --data-dir "$BOOKSHELF_DATA" \
+  --backup-dir "$BOOKSHELF_BACKUPS"
+
+BOOKSHELF_BACKUP_FILE="readarr.db.bookshelfng-backup-REPLACE-WITH-ACTUAL-FILENAME.db"
+
+bookshelf_migration -preview-bookshelf-restore \
+  "-bookshelf-backup=/config/$BOOKSHELF_BACKUP_FILE"
+```
+
+Only after the restore preview succeeds:
+
+```sh
+bookshelf_migration -restore-bookshelf \
+  -confirm-bookshelf-service-stopped \
+  "-bookshelf-backup=/config/$BOOKSHELF_BACKUP_FILE"
+```
+
+For a merged two-database migration, keep both original BookshelfNG database
+files present and unchanged. Restart only BookshelfNG after a successful
+restore, and retain the full-directory archive until the restored library has
+been checked.
+
+## Historical migration notes
+
+The collapsed material below records pre-release investigation and validation
+from October 2026. Its release freezes, approval language, version numbers,
+and candidate-only instructions describe that period. Use the current
+instructions above for migration.
+
+<details>
+<summary>Historical migration research and validation</summary>
+
 BookshelfNG 0.4.21.71 and ChaptarrNG v0.9.977 remain the latest public releases; the owner authorized one final BookshelfNG .72 security-maintenance update, pending exact-head CI and publication. ChaptarrNG main is pinned at 7cf7a00019e5623645e4f9e5517c6b9510b0b415 and includes the shared-root author-path fix. The full Chaptarr.Core.Test suite passed locally: 4,607 passed, 0 failed, 19 skipped. Exact-head hosted validation is in progress. No release, package, image, installer, or migration bridge has been published.
 
 A Debian Trixie apt transaction upgraded the checksum-verified public BookshelfNG `.71` package to a local ChaptarrNG `.977` candidate and downgraded back with real dependency resolution, including `libicu76` and `ca-certificates`; apt installed the CA bundle. In a systemd-running Trixie container, an active `.71` service upgraded to the candidate, restarted, and passed `/ping`; after restoring the pre-upgrade data copy, downgrade to `.71` restarted and passed `/ping`. An edited environment conffile and data canary survived without an apt conffile prompt. The candidate ran against a fresh empty `.71` database; this is not populated-data migration or operator rollback evidence.
@@ -630,3 +843,6 @@ approximation. These modes do not reproduce the legacy fuzzy-search algorithm,
 so validate matching behavior on converted operator data before relying on
 automatic matches. The source change is not in public `.977`.
 [maintainer readiness report](maintainers/chaptarr-consolidation.md) for the current status.
+
+</details>
+
