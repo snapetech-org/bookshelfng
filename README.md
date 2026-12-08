@@ -1,7 +1,7 @@
 # BookshelfNG
 
 > [!IMPORTANT]
-> **BookshelfNG support has ended.** All BookshelfNG features have been merged into
+> **BookshelfNG support and development has ended.** All BookshelfNG features have been merged into
 > [ChaptarrNG](https://github.com/snapetech-org/chaptarrng). No further BookshelfNG
 > updates are planned. Existing users should [migrate to ChaptarrNG](#migrate-to-chaptarrng);
 > new installations should use ChaptarrNG.
