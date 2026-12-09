@@ -5387,10 +5387,10 @@ postcss-simple-vars@7.0.1, postcss-simple-vars@^7.0.1:
   resolved "https://registry.yarnpkg.com/postcss-simple-vars/-/postcss-simple-vars-7.0.1.tgz#836b3097a54dcd13dbd3c36a5dbdd512fad2954c"
   integrity sha512-5GLLXaS8qmzHMOjVxqkk1TZPf1jMqesiI7qLhnlyERalG0sMbHIbJqrcnrpmZdKCLglHnRHoEBB61RtGTsj++A==
 
-postcss-sorting@^10.0.0:
-  version "10.0.0"
-  resolved "https://registry.yarnpkg.com/postcss-sorting/-/postcss-sorting-10.0.0.tgz#45789c87f60e6d9153f640c706bd79216701ccf6"
-  integrity sha512-TXbU+h6vVRW+86c/+ewhWq9k7pr7ijASTnepVhCQiC87zAOTkvB1v2dHyWP+ggstSTX/PNvjzS+IOqzejndz9w==
+postcss-sorting@^11.0.0:
+  version "11.0.0"
+  resolved "https://registry.yarnpkg.com/postcss-sorting/-/postcss-sorting-11.0.0.tgz#5f7146f6bc7efb52c13e18cb1506fc97adb87dea"
+  integrity sha512-7+2QRoi+2f1h/KP0ZTHQZiwKG5DDQo504XbnY5YB9nmLdTfQ1DKCIB86Zhm3WHGAT13Q+iYBByz9Lj4eedE5cg==
 
 postcss-url@10.1.4:
   version "10.1.4"
@@ -5407,7 +5407,7 @@ postcss-value-parser@^4.1.0, postcss-value-parser@^4.2.0:
   resolved "https://registry.yarnpkg.com/postcss-value-parser/-/postcss-value-parser-4.2.0.tgz#723c09920836ba6d3e5af019f92bc0971c02e514"
   integrity sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==
 
-postcss@8.5.28, postcss@^8.0.0, postcss@^8.4.40, postcss@^8.5.26, postcss@^8.5.28, postcss@^8.5.31:
+postcss@8.5.28, postcss@^8.0.0, postcss@^8.4.40, postcss@^8.5.26, postcss@^8.5.31, postcss@^8.5.33:
   version "8.5.28"
   resolved "https://registry.yarnpkg.com/postcss/-/postcss-8.5.28.tgz#da4563a99a06e62d6c1cd1acae363224bcaed6e9"
   integrity sha512-RRuzqDtt5Y9h3quz5hWhK+TPnsmVs6WwSU6LkJMeY4HstUEDuYTG8UJSdawMRzmzAtV+KEoG8N3Qg2qLy5vM/A==
@@ -6608,13 +6608,13 @@ style-loader@3.3.4:
   resolved "https://registry.yarnpkg.com/style-loader/-/style-loader-3.3.4.tgz#f30f786c36db03a45cbd55b6a70d930c479090e7"
   integrity sha512-0WqXzrsMTyb8yjZJHDqwmnwRJvhALK9LfRtRc6B4UTWe8AijYLZYZ9thuJTZc2VfQWINADW/j+LiJnfy2RoC1w==
 
-stylelint-order@8.1.2:
-  version "8.1.2"
-  resolved "https://registry.yarnpkg.com/stylelint-order/-/stylelint-order-8.1.2.tgz#a804ca5431881a11310d57525e9f0c71192b8ad1"
-  integrity sha512-A+bxnIMVmzkWr6KlIwHnjQqTWBXPlIixoJa962BpK1N5bkhq3lXhKHjs4fY8ecooktjd3B3TtRiqoLSj+MfbxQ==
+stylelint-order@9.0.0:
+  version "9.0.0"
+  resolved "https://registry.yarnpkg.com/stylelint-order/-/stylelint-order-9.0.0.tgz#8dd01053253aa88ac0f728718886008cce8fd864"
+  integrity sha512-zcDFbwWU6yDpjkhsiZiv3T27nLYqleYZJS/pSe0pdwp3lHLeR8eXFjRUHyr0D/iEVkZ4yFSGoAS3nesPeggzTg==
   dependencies:
-    postcss "^8.5.28"
-    postcss-sorting "^10.0.0"
+    postcss "^8.5.33"
+    postcss-sorting "^11.0.0"
 
 stylelint@17.16.0:
   version "17.16.0"
