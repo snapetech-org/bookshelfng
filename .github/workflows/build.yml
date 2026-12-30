@@ -82,8 +82,9 @@ env:
   BUILD_SOURCEBRANCHNAME: ${{ github.head_ref || inputs.release_build_tag || github.ref_name }}
 
 concurrency:
-  group: ng-build-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.action == 'edited' && 'metadata' || 'code' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
+  group: ng-build-${{ inputs.release_tag || inputs.release_build_tag || inputs.pr_sha || github.sha }}-${{ inputs.action }}-${{ inputs.runner_pool }}
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   test-chocolatey-package-verifier:
