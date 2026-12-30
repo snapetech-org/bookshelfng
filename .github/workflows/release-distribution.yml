@@ -70,6 +70,7 @@ concurrency:
 jobs:
   validate:
     name: Validate release tag
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -156,6 +157,7 @@ jobs:
   publisher-credentials:
     name: Validate optional publisher configuration
     needs: [validate]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     outputs:
       aur: ${{ steps.check.outputs.aur }}
@@ -189,6 +191,7 @@ jobs:
       needs.publisher-credentials.result == 'success' &&
       needs.publisher-credentials.outputs.aur == 'true' &&
       (inputs.channels == 'all' || contains(inputs.channels, 'aur'))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -318,6 +321,7 @@ jobs:
       needs.publisher-credentials.result == 'success' &&
       needs.publisher-credentials.outputs.copr == 'true' &&
       (inputs.channels == 'all' || contains(inputs.channels, 'copr'))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -364,6 +368,7 @@ jobs:
       needs.publisher-credentials.result == 'success' &&
       needs.publisher-credentials.outputs.ppa == 'true' &&
       (inputs.channels == 'all' || contains(inputs.channels, 'ppa'))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -451,6 +456,7 @@ jobs:
       needs.publisher-credentials.result == 'success' &&
       needs.publisher-credentials.outputs.chocolatey == 'true' &&
       (inputs.channels == 'all' || contains(inputs.channels, 'chocolatey'))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -548,6 +554,7 @@ jobs:
       always() &&
       needs.validate.result == 'success' &&
       (inputs.channels == 'all' || contains(inputs.channels, 'helm'))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -611,6 +618,7 @@ jobs:
         always() &&
         inputs.skip_announcement != true
       }}
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read

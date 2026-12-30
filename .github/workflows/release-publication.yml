@@ -49,6 +49,10 @@ cache-mode: none
 env:
   BOOKSHELF_RUNTIME_IDENTIFIERS: linux-x64;linux-x86;linux-arm64;linux-musl-x64;linux-musl-arm64;freebsd-x64;osx-x64;osx-arm64;win-x64;win-x86
 
+concurrency:
+  group: check-release-publication-${{ github.workflow }}-${{ github.event_name }}-${{ inputs.tag || github.event.pull_request.number || github.ref }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
 jobs:
   prepare:
     name: Validate completed tag build and stage release inputs
@@ -60,6 +64,7 @@ jobs:
         github.event.workflow_run.event == 'push' &&
         startsWith(github.event.workflow_run.head_branch, 'v') &&
         github.event.workflow_run.head_repository.full_name == github.repository))
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -289,6 +294,7 @@ jobs:
   publish-assets:
     name: Verify and publish GitHub release assets
     needs: [prepare, build]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       actions: read

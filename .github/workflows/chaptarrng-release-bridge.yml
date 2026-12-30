@@ -6,10 +6,10 @@ run-name: >-
   ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/') &&
       format('action:{0}:pool:{1}:tag:{2}', inputs.action || 'release', inputs.runner_pool || 'public', github.ref_name) ||
       github.event_name == 'workflow_dispatch' &&
-      format('action:{0}:pool:{1}', inputs.action || 'release', inputs.runner_pool || 'public') || format('action:publish:pool:public') }}
+      format('action:{0}:pool:{1}', inputs.action || 'release', inputs.runner_pool || 'public') || 'action:publish:pool:public' }}
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -46,6 +46,7 @@ jobs:
       (
         github.ref == 'refs/heads/main'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -153,6 +154,7 @@ jobs:
       (
         github.ref == 'refs/heads/main' && needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -188,6 +190,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled != 'true'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -218,6 +221,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true' && needs.discover-release.outputs.dockerhub == 'true' && needs.publisher-credentials.outputs.dockerhub == 'true'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -306,6 +310,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true' && needs.discover-release.outputs.copr == 'true' && needs.publisher-credentials.outputs.copr == 'true'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -371,6 +376,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true'
       )
+    timeout-minutes: 45
     runs-on: windows-2025
     permissions:
       contents: read
@@ -432,6 +438,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true' && needs.discover-release.outputs.chocolatey_new == 'true' && needs.publisher-credentials.outputs.chocolatey == 'true'
       )
+    timeout-minutes: 45
     runs-on: windows-2025
     permissions:
       contents: write
@@ -476,6 +483,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true' && needs.discover-release.outputs.chocolatey_legacy == 'true' && needs.publisher-credentials.outputs.chocolatey == 'true'
       )
+    timeout-minutes: 45
     runs-on: windows-2025
     permissions:
       contents: write
@@ -520,6 +528,7 @@ jobs:
       (
         needs.discover-release.outputs.ready == 'true' && needs.discover-release.outputs.enabled == 'true' && needs.discover-release.outputs.helm == 'true'
       )
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -644,6 +653,7 @@ jobs:
       - publish-chocolatey-new-install
       - publish-chocolatey-legacy-upgrade
       - publish-helm-bridge
+    timeout-minutes: 45
     runs-on: ubuntu-24.04
     permissions:
       contents: read

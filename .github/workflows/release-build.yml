@@ -35,6 +35,7 @@ jobs:
   validate:
     name: Validate release tag
     if: inputs.tag != ''
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -433,6 +434,7 @@ jobs:
     name: Package Helm chart
     if: inputs.tag != '' && needs.validate.result == 'success'
     needs: [validate]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
